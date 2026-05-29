@@ -4,7 +4,7 @@
 
 ---
 
-## 🎯 Project Overview
+## Project Overview
 
 This project trains a **Fourier Neural Operator (FNO)** to predict aerodynamic flow fields (pressure, velocity) around 2D airfoils. Once trained, the model replaces expensive CFD simulations with millisecond-scale inference, enabling:
 
@@ -14,7 +14,7 @@ This project trains a **Fourier Neural Operator (FNO)** to predict aerodynamic f
 
 ---
 
-## 📚 Background & Terminology
+## Background & Terminology
 
 ### What is CFD?
 **Computational Fluid Dynamics (CFD)** solves the Navier-Stokes equations numerically to simulate fluid flow. For airfoils, a single RANS simulation takes **minutes to hours** depending on mesh resolution.
@@ -40,28 +40,27 @@ The dataset spans Reynolds numbers from 10,000 to 900,000 (90× range), causing 
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
+```
 aero-fno/
-├── 📓 Notebooks
-│   ├── stage1_explore.ipynb                 # Data exploration & pipeline validation
-│   ├── stage2_v3_fno_train.ipynb            # FNO v3 training
-│   ├── stage2_v5_surface_weighted_1.ipynb   # FNO v5 training (part 1)
-│   ├── stage2_v5_surface_weighted_2.ipynb   # FNO v5 training (part 2)
-│   ├── stage3_evaluation.ipynb              # v3 evaluation on test set
-│   ├── stage3_evaluation_v5.ipynb           # v3 vs v5 comparison, ablation study
-│   └── stage4_inverse_design.ipynb          # Inverse design demonstration
+├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_fno_v3_training.ipynb
+│   ├── 03_fno_v5_training_part1.ipynb
+│   ├── 04_fno_v5_training_part2.ipynb
+│   ├── 05_evaluation_v3.ipynb
+│   ├── 06_evaluation_v5.ipynb
+│   └── 07_inverse_design.ipynb
 │
-├── 📁 evaluation_v5/                        # Generated figures
-│   ├── paper_summary_figure.png
-│   ├── predictions_cp.png
-│   └── ...
+├── results/
+│   ├── evaluation_v5/
+│   └── inverse_design/
 │
-├── 📁 inverse_design/                       # Generated figures
-│   ├── flow_comparison.png
-│   ├── geometry_comparison.png
-│   └── ...
+├── assets/
+│   ├── channels.png
+│   └── overfit_loss.png
 │
 ├── requirements.txt
 └── README.md
@@ -69,10 +68,10 @@ aero-fno/
 
 ---
 
-## 🔬 Pipeline Stages
+## Pipeline Stages
 
 ### Stage 1: Data Exploration
-**Notebook:** `stage1_explore.ipynb`
+**Notebook:** `notebooks/01_data_exploration.ipynb`
 
 - Load and inspect 6,400 CFD simulations
 - Visualize input/output channels
@@ -95,7 +94,7 @@ aero-fno/
 ### Stage 2: FNO Training
 
 #### Version 3 (prev attempt)
-**Notebook:** `stage2_v3_fno_train.ipynb`
+**Notebook:** `notebooks/02_fno_v3_training.ipynb`
 
 | Component | Specification |
 |-----------|--------------|
@@ -108,8 +107,8 @@ aero-fno/
 
 **Problem identified:** While full-field errors were good (Cp ~21%), **surface Cp error was 143.5%** — the model learned the easy far-field but struggled at the airfoil boundary.
 
-#### Version 5 (Surface-Weighted - new approach) ⭐
-**Notebooks:** `stage2_v5_surface_weighted_1.ipynb`, `stage2_v5_surface_weighted_2.ipynb`
+#### Version 5 (Surface-Weighted - new approach) 
+**Notebooks:** `notebooks/03_fno_v5_training_part1.ipynb`, `notebooks/04_fno_v5_training_part2.ipynb`
 
 **Key Innovation: Surface-Weighted Loss**
 
@@ -136,7 +135,7 @@ where `λ = 5.0` and surface is extracted via morphological operations.
 ---
 
 ### Stage 3: Evaluation
-**Notebooks:** `stage3_evaluation.ipynb`, `stage3_evaluation_v5.ipynb`
+**Notebooks:** `notebooks/05_evaluation_v3.ipynb`, `notebooks/06_evaluation_v5.ipynb`
 
 Comprehensive evaluation on 90 held-out test samples:
 
@@ -151,10 +150,10 @@ Comprehensive evaluation on 90 held-out test samples:
 
 | Resolution | Cp Error | u* Error | v* Error | Status |
 |------------|----------|----------|----------|--------|
-| 64×64 | 20.3% | 5.8% | 10.0% | ✅ Good |
-| 128×128 | 21.8% | 4.6% | 8.0% | ✅ Trained |
-| 256×256 | 22.3% | 5.2% | 8.8% | ✅ Good |
-| 512×512 | 83.3% | 21.3% | 42.4% | ⚠️ Degrades |
+| 64×64 | 20.3% | 5.8% | 10.0% | Good |
+| 128×128 | 21.8% | 4.6% | 8.0% | Trained |
+| 256×256 | 22.3% | 5.2% | 8.8% | Good |
+| 512×512 | 83.3% | 21.3% | 42.4% | Degrades |
 
 The model generalizes well to lower resolutions but struggles at 4× the training resolution.
 
@@ -170,7 +169,7 @@ The model generalizes well to lower resolutions but struggles at 4× the trainin
 ---
 
 ### Stage 4: Inverse Design
-**Notebook:** `stage4_inverse_design.ipynb`
+**Notebook:** `notebooks/07_inverse_design.ipynb`
 
 **Goal:** Automatically optimize airfoil shape to minimize drag.
 
@@ -191,7 +190,7 @@ The model generalizes well to lower resolutions but struggles at 4× the trainin
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Clone and Setup
 
@@ -201,7 +200,7 @@ cd aero-fno
 
 # Create virtual environment
 python -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
+source venv/bin/activate # or venv\Scripts\activate on Windows
 
 # Install dependencies
 pip install torch torchvision
@@ -215,8 +214,8 @@ The dataset is ~1.3GB (not included in git). Download via FTP:
 
 ```bash
 curl -u "m1470791:m1470791" \
-  "ftp://dataserv.ub.tum.de/data_6k.tar.gz" \
-  -o data_6k.tar.gz
+ "ftp://dataserv.ub.tum.de/data_6k.tar.gz" \
+ -o data_6k.tar.gz
 
 tar -xzf data_6k.tar.gz
 rm data_6k.tar.gz
@@ -224,8 +223,8 @@ rm data_6k.tar.gz
 
 Verify structure:
 ```
-data/train/  ← 6,400 .npz files
-data/test/   ← 90 .npz files
+data/train/ ← 6,400 .npz files
+data/test/ ← 90 .npz files
 ```
 
 ### 3. Download Pretrained Weights
@@ -236,17 +235,17 @@ data/test/   ← 90 .npz files
 ### 4. Run Notebooks
 
 Open Jupyter and run notebooks in order:
-1. `stage1_explore.ipynb` — Verify data loading
-2. `stage3_evaluation_v5.ipynb` — See model performance
-3. `stage4_inverse_design.ipynb` — Try inverse design
+1. `notebooks/01_data_exploration.ipynb` — Verify data loading
+2. `notebooks/06_evaluation_v5.ipynb` — See model performance
+3. `notebooks/07_inverse_design.ipynb` — Try inverse design
 
 ---
 
-## 📊 Model Architecture
+## Model Architecture
 
 ```
-Input: [u_x/U∞, u_y/U∞, geometry]  →  FNO2d  →  Output: [Cp, u*, v*]
-       (3 × 128 × 128)                         (3 × 128 × 128)
+Input: [u_x/U∞, u_y/U∞, geometry] → FNO2d → Output: [Cp, u*, v*]
+ (3 × 128 × 128) (3 × 128 × 128)
 ```
 
 **FNO v5 Configuration:**
@@ -258,44 +257,44 @@ Input: [u_x/U∞, u_y/U∞, geometry]  →  FNO2d  →  Output: [Cp, u*, v*]
 
 ---
 
-## 📈 Results Summary
+## Results Summary
 
 ### Prediction Quality
 
 | Channel | v3 (prev) | v5 (new) | Improvement |
 |---------|---------------|-----------|-------------|
 | Cp (full-field) | 24.1% | 21.8% | +10% |
-| Cp (surface) | 143.5% | 34.7% | **+76%** ⭐ |
+| Cp (surface) | 143.5% | 34.7% | **+76%** |
 | u* | 4.9% | 4.4% | +10% |
 | v* | 9.7% | 8.3% | +17% |
 
 ### Key Achievements
 
-✅ **76% surface error reduction** via surface-weighted loss  
-✅ **~3,000× speedup** over CFD  
-✅ **Resolution invariant** (64×64 to 256×256)  
-✅ **Inverse design** demonstrated with success rate  
+ **76% surface error reduction** via surface-weighted loss 
+ **~3,000× speedup** over CFD 
+ **Resolution invariant** (64×64 to 256×256) 
+ **Inverse design** demonstrated with success rate 
 
 ---
 
-## 🔧 Technical Notes
+## Technical Notes
 
 ### Surface-Weighted Loss Implementation
 
 ```python
 def surface_weighted_loss(pred, target, geometry, lambda_surf=5.0):
-    # Extract surface via morphological operations
-    dilated = F.max_pool2d(geometry, 3, stride=1, padding=1)
-    eroded = -F.max_pool2d(-geometry, 3, stride=1, padding=1)
-    surface_mask = dilated - eroded
-    
-    # Base loss (all pixels)
-    base_loss = relative_l2(pred, target)
-    
-    # Surface loss (boundary pixels only)
-    surface_loss = relative_l2(pred * surface_mask, target * surface_mask)
-    
-    return base_loss + lambda_surf * surface_loss
+ # Extract surface via morphological operations
+ dilated = F.max_pool2d(geometry, 3, stride=1, padding=1)
+ eroded = -F.max_pool2d(-geometry, 3, stride=1, padding=1)
+ surface_mask = dilated - eroded
+ 
+ # Base loss (all pixels)
+ base_loss = relative_l2(pred, target)
+ 
+ # Surface loss (boundary pixels only)
+ surface_loss = relative_l2(pred * surface_mask, target * surface_mask)
+ 
+ return base_loss + lambda_surf * surface_loss
 ```
 
 ### Why FNO Gradients Fail for Inverse Design

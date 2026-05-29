@@ -37,3 +37,7 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Model checkpoints
+checkpoints_v5/
+*.pt
